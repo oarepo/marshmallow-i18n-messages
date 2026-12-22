@@ -104,7 +104,14 @@ def _patch_validation_error() -> None:
     setattr(ValidationError, "__init_replaced__", True)
     old_init = ValidationError.__init__
 
-    def new_init(self: ValidationError, message: Any = None, **kwargs: Any) -> None:
+    def new_init(
+        self: ValidationError,
+        message: Any = None,
+        field_name: str = "_schema",
+        data: Any = None,
+        valid_data: Any = None,
+        **kwargs: Any,
+    ) -> None:
         if message is not None and not isinstance(message, (dict, list)):
             message = [message]
 
@@ -125,7 +132,7 @@ def _patch_validation_error() -> None:
         elif not message:
             message = _messages
 
-        old_init(self, message, **kwargs)  # type: ignore
+        old_init(self, message, field_name, data, valid_data, **kwargs)  # type: ignore
 
     ValidationError.__init__ = new_init  # type: ignore
 
